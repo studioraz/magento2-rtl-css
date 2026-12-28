@@ -9,22 +9,20 @@ declare(strict_types=1);
 
 namespace SR\RTLCss\Model\Css\Processor;
 
-use Exception;
-use Magento\Framework\Exception\FileSystemException;
 use Magento\Framework\View\Asset\ContextInterface;
 use Magento\Framework\View\Asset\PreProcessor\Chain;
 use Magento\Framework\View\Asset\PreProcessorInterface;
+use SR\RtlCore\Api\CssFlipperInterface;
 use SR\RTLCss\Service\LocaleWritingDirectionService;
-use SR\RTLCss\Service\RtlCssHandler;
 
 class RtlCssPreprocessor implements PreProcessorInterface
 {
     /**
-     * @param RtlCssHandler $rtlCssHandler
+     * @param CssFlipperInterface $cssFlipper
      * @param LocaleWritingDirectionService $localeWritingDirectionService
      */
     public function __construct(
-        private RtlCssHandler $rtlCssHandler,
+        private CssFlipperInterface $cssFlipper,
         private LocaleWritingDirectionService $localeWritingDirectionService,
     ) {}
 
@@ -32,9 +30,6 @@ class RtlCssPreprocessor implements PreProcessorInterface
      * @param Chain $chain
      *
      * @return void
-     *
-     * @throws FileSystemException
-     * @throws Exception
      */
     public function process(Chain $chain): void
     {
@@ -70,18 +65,8 @@ class RtlCssPreprocessor implements PreProcessorInterface
         $asset = $chain->getAsset();
         $context = $asset->getContext();
 
-        $this->rtlCssHandler->validateIsRtlCssInstalled();
-
         if ($this->shouldProcessFile($context, $asset->getFilePath())) {
-            $content = $chain->getContent();
-            $process = $this->rtlCssHandler->executeRtlCssCommand($content);
-
-            if (!$process->isSuccessful()) {
-                throw new Exception('RTL conversion failed: ' . $process->getErrorOutput());
-            }
-
-            // Get the RTL-converted content from the process output and set it into the chain
-            $chain->setContent($process->getOutput());
+            $chain->setContent($this->cssFlipper->flip((string) $chain->getContent()));
         }
     }
 

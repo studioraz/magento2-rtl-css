@@ -12,15 +12,17 @@ This repository provides a Magento 2 module for automatic Right-to-Left (RTL) CS
 
 ## Supported RTL Languages
 
-- Arabic (Algeria, Egypt, Kuwait, Morocco, Saudi Arabia)  
-- Persian (Iran)  
-- Hebrew (Israel)
+- Arabic, all locales  
+- Persian  
+- Hebrew
+- Urdu
+- Yiddish
 
 ## How It Works
 
 - The module hooks into Magento’s asset pre-processing pipeline.  
-- When a store view uses an RTL locale, the extension uses `npx rtlcss` to convert CSS content to RTL format.  
-- Ensures the required `rtlcss` Node.js package is installed in the module directory.  
+- When a store view uses an RTL locale, the CSS is converted by the shared engine, `studioraz/magento2-rtl-core`.  
+- `rtlcss` is bundled with the engine, so nothing is installed with npm.  
 - Modifies the HTML output to set the correct `dir` attribute for RTL locales.  
 - Plugins for Hyvä adjust icon directions (e.g., left/right arrows) to match RTL expectations.
 
@@ -29,18 +31,30 @@ This repository provides a Magento 2 module for automatic Right-to-Left (RTL) CS
 Install the module via Composer:
 
 ```bash
-composer require studioraz/magento2-rtlcss
+composer require studioraz/magento2-rtl-css
 ```
 Then enable and update the module:
 ```bash
 php bin/magento module:enable SR_RTLCss
 php bin/magento setup:upgrade
 ```
-Ensure that Node.js is available on your system, as it is required for the rtlcss package.
+Node.js 18 or later is required where static content is built (or where pages are served in developer mode).
+
+## Upgrading from 1.x
+
+- `RtlCssHandler` and `LocaleWritingDirectionService::RTL_LANGUAGES` are removed. Use `SR\RtlCore\Api\CssFlipperInterface` and
+  `LocaleWritingDirectionService::isRtlLanguage()`.
+- `.rtlcss.json` is no longer read.
+- Pixel background positions (`background-position-x: 12px`) are now mirrored too. Check slider arrows and similar icons.
+- Redeploy static content.
 
 Usage
 	•	The module works automatically for supported locales.
 	•	No manual configuration is required; CSS conversion and HTML direction adjustment are handled transparently.
+
+## License
+
+MIT, see `LICENSE`.
 
 ## Releases
 
